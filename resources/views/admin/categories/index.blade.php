@@ -340,7 +340,7 @@
    title="Manage attributes"
    class="w-9 h-9 rounded-lg flex items-center justify-center
           text-primary bg-emerald-50 hover:bg-emerald-100 transition">
-    <i class="fas fa-list-check"></i> Add Attributes    
+    <i class="fas fa-list-check"></i>     
 </a></td>
 
                         </tr>

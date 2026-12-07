@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             MarketplaceSeeder::class,
             RolePermissionSeeder::class,
             AdminUserSeeder::class,
+            PromotionPackageSeeder::class,
         ]);
     }
 }

@@ -1,7 +1,9 @@
 
 
 
+@extends('layouts.app')
 
+@section('content')
 
 @php
     $profile = $seller->sellerProfile;
@@ -133,6 +135,16 @@
 
             </div>
 
+            @auth
+    @if(auth()->id() !== $seller->id)
+        <a href="{{ route('customer.sellers.report', $seller->id) }}"
+           class="text-red-600 hover:text-red-700">
+            <i class="fas fa-flag"></i>
+            Report Seller
+        </a>
+    @endif
+@endauth
+
         </div>
 
 
@@ -243,4 +255,4 @@
 
 </div>
 
-
+@endsection

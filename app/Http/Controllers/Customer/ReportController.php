@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\Report;
 use Illuminate\Http\Request;
 
+use App\Notifications\ReportSubmittedNotification;
+
 class ReportController extends Controller
 {
     private array $reasons = [
@@ -88,7 +90,7 @@ class ReportController extends Controller
             ]);
         }
 
-        Report::create([
+        $report = Report::create([
             'reporter_id' => $customer->id,
             'report_type' => $validated['report_type'],
             'product_id' => $validated['product_id'] ?? null,
@@ -98,9 +100,28 @@ class ReportController extends Controller
             'status' => 'pending',
         ]);
 
+        // Notify all administrators
+        $admins = User::role('admin')->get();
+
+        foreach ($admins as $admin) {
+            $admin->notify(
+                new ReportSubmittedNotification($report)
+            );
+        }
+
         return redirect()->back()->with(
             'success',
             'Your report has been submitted successfully.'
         );
     }
+
+    public function myReports()
+{
+    $reports = Report::where('reporter_id', auth()->id())
+        ->with(['product', 'reportedUser'])
+        ->latest()
+        ->paginate(10);
+
+    return view('customer.reports.index', compact('reports'));
+}
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Product;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ProductPageController extends Controller
@@ -14,6 +15,15 @@ class ProductPageController extends Controller
     public function index()
     {
         return view('products.index');
+    }
+
+    public function showContact(Product $product)
+    {
+        abort_unless($product->status === 'published', 404);
+
+        return redirect()
+            ->route('products.show', $product->slug)
+            ->with('show_seller_contacts', true);
     }
 
     /**

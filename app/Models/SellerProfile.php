@@ -18,9 +18,13 @@ class SellerProfile extends Model
         'bio',
         'public_phone',
         'whatsapp_number',
-        'county',
-        'town',
-        'area',
+        
+
+        'county_id',
+        'sub_county_id',
+        'ward_id',
+        'area_id',
+
         'preferred_contact_methods',
     ];
 
@@ -35,4 +39,25 @@ class SellerProfile extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function county()
+    {
+        return $this->belongsTo(County::class);
+    }
+
+    public function subCounty()
+    {
+        return $this->belongsTo(SubCounty::class);
+    }
+
+    public function ward()
+    {
+        return $this->belongsTo(Ward::class);
+    }
+
+    public function area()
+    {
+        return $this->belongsTo(Area::class);
+    }
+
 }

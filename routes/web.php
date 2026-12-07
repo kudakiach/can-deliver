@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\AdminLoginController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\AdminProductController;
+use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Seller\SellerController;
 use App\Http\Controllers\Seller\SellerProductController;
 use App\Http\Controllers\Product\ProductPageController;
@@ -22,57 +23,151 @@ use App\Http\Controllers\Seller\BecomeSellerController;
        
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CategoryAttributeController;
+ use App\Http\Controllers\Admin\ReportController as AdminReportController;
+ use App\Http\Controllers\Admin\PromotionPackageController;
+ use App\Http\Controllers\Admin\ReferralManagementController;
+
+ use App\Http\Controllers\Customer\ReportController;
+ use App\Http\Controllers\NotificationController;
+;
+ 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
+use Illuminate\Auth\Events\Registered;
+
+use Illuminate\Support\Facades\URL;
 
 
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
-
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 
 use App\Http\Controllers\Customer\CustomerProductController;
-use App\Http\Controllers\Customer\ReportController;
+use App\Http\Controllers\Customer\CategoryController as CustomerCategoryController;
 
 use App\Http\Controllers\PublicSellerController;
 
+use App\Http\Controllers\Seller\PromotionController;
+use App\Http\Controllers\ReferralController;
 
+use App\Http\Controllers\LocationController as LocationPlaceholderController;
 
-Route::get('/', [CustomerProductController::class, 'index'])
-    ->name('home');
-    
+Route::middleware(['auth', 'verified'])->group(function () {
 
-Route::prefix('products')->name('customer.products.')->group(function () {
-
-    Route::get('/', [CustomerProductController::class, 'index'])
-        ->name('index');
-
-    Route::get('/{product:slug}', [CustomerProductController::class, 'show'])
-        ->name('show');
+   
 
 });
 
-Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
-    $request->fulfill();
+//Guest/users Routes
+// Home Route
+Route::get('/', [IndexController::class, 'index'])->name('home');
+// products route - display all products
+Route::get('products', [IndexController::class, 'index']) ->name('products.index'); 
+Route::get('products/{product:slug}', [CustomerProductController::class, 'show'])
+        ->name('products.show');
+Route::get('/products/{product:slug}/contact',
+    [ProductPageController::class, 'showContact'])
+    ->middleware('auth')
+    ->name('products.contact');
 
-    return redirect('/home');
-})->middleware(['auth', 'signed'])->name('verification.verify');
+Route::get('/categories/{category:slug}', [CustomerCategoryController::class, 'show'])
+    ->name('categories.show');
 
+Route::get('/forgot-password', function () {
+    return view('auth.forgot-password');
+})->middleware('guest')->name('password.request');
+
+//  returns the email verification notice
+Route::get('/email/verify', function () {
+    return view('auth.verify-email');
+})->middleware('auth')->name('verification.notice');
+
+
+
+Route::get('/locations/counties', [LocationPlaceholderController::class, 'counties'])
+    ->name('locations.counties');
+
+Route::get('/locations/counties/{county}/sub-counties',
+    [LocationPlaceholderController::class, 'subCounties'])
+    ->name('locations.subcounties');
+
+Route::get('/locations/sub-counties/{subCounty}/wards',
+    [LocationPlaceholderController::class, 'wards'])
+    ->name('locations.wards');
+
+Route::get('/locations/wards/{ward}/areas',
+    [LocationPlaceholderController::class, 'areas'])
+    ->name('locations.areas');
+
+//route that will handle requests generated when 
+// the user clicks the email verification link that was emailed to them
+
+Route::get('/email/verify/{id}/{hash}', function ($id, $hash) {
+
+    $user = User::findOrFail($id);
+
+    // Validate signed URL
+    if (!URL::hasValidSignature(request())) {
+        abort(403, 'Invalid or expired verification link.');
+    }
+
+    // Validate email hash
+    if (!hash_equals(
+        sha1($user->getEmailForVerification()),
+        $hash
+    )) {
+        abort(403, 'Invalid verification link.');
+    }
+
+    if (!$user->hasVerifiedEmail()) {
+        $user->markEmailAsVerified();
+
+        event(new \Illuminate\Auth\Events\Verified($user));
+    }
+
+    return redirect()->route('login')
+        ->with('success', 'Email verified successfully. You can now log in.');
+
+})
+->middleware('signed')->name('verification.verify');
+
+// define a route to allow the user to request that the verification email be resent
 Route::post('/email/verification-notification', function (Request $request) {
     $request->user()->sendEmailVerificationNotification();
  
     return back()->with('message', 'Verification link sent!');
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
-Route::get('/forgot-password', function () {
-    return view('auth.forgot-password');
-})->middleware('guest')->name('password.request');
 
-Route::get('/email/verify', function () {
-    return view('auth.verify-email');
-})->middleware('auth')->name('verification.notice');
+
+Route::post('/email/resend-verification', function (Request $request) {
+
+    $request->validate([
+        'email' => ['required', 'email'],
+    ]);
+
+    $user = User::where('email', $request->email)->first();
+
+    if (!$user) {
+        return back()->with('error', 'Unable to process your request.');
+    }
+
+    if ($user->hasVerifiedEmail()) {
+        return back()->with('info', 'Your email is already verified. You can log in.');
+    }
+
+    // Send a new verification link
+    $user->sendEmailVerificationNotification();
+
+    return back()->with(
+        'success',
+        'A new verification link has been sent to your email.'
+    );
+
+})->middleware('throttle:3,1')->name('verification.resend');
 
 
 Route::post('/forgot-password', function (Request $request) {
@@ -137,10 +232,7 @@ Route::post('/admin/login', [AdminLoginController::class, 'login'])->
 Route::post('admin/logout', [AdminLoginController::class, 'logout'])->
     name('admin.logout');
 
-
-
-
-Route::middleware(['auth', 'role:customer'])
+Route::middleware(['auth', 'role:customer', 'verified'])
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {
@@ -163,12 +255,27 @@ Route::middleware(['auth', 'role:customer'])
             'show'
         ])->name('sellers.profile');
 
-    });
+        Route::get('/my-reports', [
+            ReportController::class, 'myReports'])
+        ->middleware(['auth','verified'])
+        ->name('reports.index');
+
+         Route::get('/seller/create', [BecomeSellerController::class, 'create'])
+            ->name('create');
+
+        Route::post('/', [BecomeSellerController::class, 'store'])
+            ->name('onboarding.store');
+
+        
+
+        });
 
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+
+
 
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
@@ -233,14 +340,108 @@ Route::middleware(['auth', 'role:admin'])
                     ->name('toggle-status');
             });
 
+            // reports
+             Route::get('/reports', [AdminReportController::class, 'index'])
+            ->name('reports.index');
+
+        Route::get('/reports/{report}', [AdminReportController::class, 'show'])
+            ->name('reports.show');
+
+        Route::patch('/reports/{report}', [AdminReportController::class, 'update'])
+            ->name('reports.update');
+           
+        Route::get('/notifications', [
+            NotificationController::class,
+            'index'
+        ])->name('notifications.index');
+
+        Route::get('/notifications', [NotificationController::class, 'index'])
+                    ->name('notifications.index');
+
+                Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+                    ->name('notifications.read-all');
+
+                Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+                    ->name('notifications.read');
+
+                Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])
+                    ->name('notifications.destroy');
+
+                    Route::get('/referrals', [
+            ReferralManagementController::class,
+            'index'
+        ])->name('referrals.index');
+
+        Route::put('/referrals/settings', [
+            ReferralManagementController::class,
+            'updateSettings'
+        ])->name('referrals.settings');
+
+        Route::post('/referrals/{referral}/approve', [
+            ReferralManagementController::class,
+            'approve'
+        ])->name('referrals.approve');
+
+        Route::post('/referrals/{referral}/reject', [
+            ReferralManagementController::class,
+            'reject'
+        ])->name('referrals.reject');
+
+        Route::post('/referrals/{referral}/flag', [
+            ReferralManagementController::class,
+            'flag'
+        ])->name('referrals.flag');
+
+        Route::post('/referrals/users/{user}/adjust-points', [
+            ReferralManagementController::class,
+            'adjustPoints'
+        ])->name('referrals.adjust-points');
+
+        Route::post('/referrals/users/{user}/toggle-status', [
+            ReferralManagementController::class,
+            'toggleUserStatus'
+        ])->name('referrals.toggle-status');
+
+        // Advertising packages
+        Route::get('/promotion-packages', [
+            PromotionPackageController::class,
+            'index'
+        ])->name('promotion-packages.index');
+
+        Route::post('/promotion-packages', [
+            PromotionPackageController::class,
+            'store'
+        ])->name('promotion-packages.store');
+
+        Route::put('/promotion-packages/{package}', [
+            PromotionPackageController::class,
+            'update'
+        ])->name('promotion-packages.update');
+
+        Route::delete('/promotion-packages/{package}', [
+            PromotionPackageController::class,
+            'destroy'
+        ])->name('promotion-packages.destroy');
+
+         Route::get('/locations', [LocationController::class, 'index'])
+            ->name('locations.index');
+
+        Route::post('/locations', [LocationController::class, 'store'])
+            ->name('locations.store');
+
+        Route::put('/locations/{type}/{id}', [LocationController::class, 'update'])
+            ->name('locations.update');
+
+        Route::delete('/locations/{type}/{id}', [LocationController::class, 'destroy'])
+            ->name('locations.destroy');
 });
 
-Route::middleware(['auth', 'role:seller'])
+Route::middleware(['auth', 'role:seller', 'verified'])
     ->prefix('seller')
     ->name('seller.')
     ->group(function () {
 
-        Route::resource('products', SellerProductController::class);
+        
         Route::get('dashboard', [SellerProductController::class, 'index']) ->name('dashboard');
         Route::patch(
             'products/{product}/toggle-status',
@@ -252,20 +453,47 @@ Route::middleware(['auth', 'role:seller'])
             [ProductController::class, 'categoryAttributes']
         )->name('categories.attributes');
 
+         // Seller verification pending page
+        Route::get('/verification-pending', function () {
+            return view('seller.verification.pending');
+        })->name('verification.pending');
+
+        // Protected seller routes
+        Route::middleware('seller.verified')->group(function () {
+
+            Route::resource('products', SellerProductController::class);
+
+        });
+
+        Route::get('/products/{product}/promote', [
+            PromotionController::class,
+            'create'
+        ])->name('promotions.create');
+
+        Route::post('/products/{product}/promote/points', [
+            PromotionController::class,
+            'payWithPoints'
+        ])->name('promotions.points');
+
+        Route::post('/products/{product}/promote/mpesa', [
+            PromotionController::class,
+            'payWithMpesa'
+        ])->name('promotions.mpesa');
+
+        Route::get('/promotion-payments/{payment}', [
+            PromotionController::class,
+            'paymentStatus'
+        ])->name('promotions.payment-status');
+
+       
+
 });
 
+Route::middleware(['auth', 'verified'])->group(function(){
+       Route::get('/my-referrals', [ReferralController::class, 'index'])
+        ->name('referrals.index');
 
-
-Route::middleware(['auth'])
-    ->prefix('become-a-seller')
-    ->name('seller.onboarding.')
-    ->group(function () {
-        Route::get('/', [BecomeSellerController::class, 'create'])
-            ->name('create');
-
-        Route::post('/', [BecomeSellerController::class, 'store'])
-            ->name('store');
-    });
-
-
-
+        // Redeem points
+        Route::post('/promotions/redeem', [PromotionController::class, 'redeem'])
+            ->name('promotions.redeem');
+});

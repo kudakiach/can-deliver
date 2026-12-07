@@ -72,6 +72,14 @@
                     Delete
                 </button>
             </form>
+            <a href="{{ route('seller.promotions.create', $product) }}"
+            class="inline-flex items-center gap-2 bg-amber-100
+                    text-amber-800 px-4 py-2 rounded-lg
+                    hover:bg-amber-200 font-semibold text-sm">
+
+                <i class="fa-solid fa-bullhorn"></i>
+                Promote Product
+            </a>
         </div>
     </div>
 
@@ -264,8 +272,8 @@
 
             <h4 class="font-bold text-gray-900 mb-3">Description</h4>
 
-            <div class="text-sm text-gray-600 leading-7 whitespace-pre-line">
-                {{ $product->description ?: 'No description provided.' }}
+            <div class="prose prose-sm text-sm text-gray-600 leading-7 whitespace-pre-line">
+                 {!! $product->description !!}
             </div>
 
             <div class="border-t border-gray-100 my-6"></div>

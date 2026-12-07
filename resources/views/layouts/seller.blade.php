@@ -10,6 +10,7 @@
 
     {{-- Tailwind CDN --}}
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -31,7 +32,7 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    @stack('styles')
+  
 </head>
 
 <body class="bg-[#FAFAF7] text-[#1C1917] antialiased">
@@ -122,6 +123,20 @@
                       text-gray-600 hover:bg-gray-50 hover:text-emerald-700">
                 <i class="fa-solid fa-plus-circle w-5 text-center"></i>
                 Add New Product
+            </a>
+
+            <a href="{{ route('customer.reports.index') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium
+                      text-gray-600 hover:bg-gray-50 hover:text-emerald-700">
+                <i class="fa-solid fa-plus-circle w-5 text-center"></i>
+                my reports
+            </a>
+
+            <a href="{{ route('referrals.index') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium
+                      text-gray-600 hover:bg-gray-50 hover:text-emerald-700">
+                <i class="fa-solid fa-plus-circle w-5 text-center"></i>
+                My Referrals
             </a>
 
             <p class="mb-3 mt-7 px-3 text-xs font-bold uppercase tracking-wider text-gray-400">

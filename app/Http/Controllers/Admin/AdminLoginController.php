@@ -30,7 +30,7 @@ class AdminLoginController extends Controller
                     'email' => 'You are not authorized to access the admin panel.',
                 ]);
             }
-
+            
             return redirect()->route('admin.dashboard');
         }
 

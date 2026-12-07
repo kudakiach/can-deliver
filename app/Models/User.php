@@ -60,7 +60,61 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     public function sellerProfile()
+    {
+        return $this->hasOne(SellerProfile::class, 'user_id');
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function ($user) {
+            if (!$user->referral_code) {
+                do {
+                    $code = strtoupper(\Illuminate\Support\Str::random(8));
+                } while (
+                    static::where('referral_code', $code)->exists()
+                );
+
+                $user->referral_code = $code;
+            }
+        });
+    }
+
+    public function referrals()
+    {
+        return $this->hasMany(Referral::class, 'referrer_id');
+    }
+
+    public function referredBy()
+    {
+        return $this->hasOne(Referral::class, 'referred_user_id');
+    }
+
+    public function rewardTransactions()
+    {
+        return $this->hasMany(RewardTransaction::class);
+    }
+
+    public function adPromotions()
+    {
+        return $this->hasMany(AdPromotion::class);
+    }
+
+    public function referralsMade()
 {
-    return $this->hasOne(SellerProfile::class, 'user_id');
+    return $this->hasMany(
+        Referral::class,
+        'referrer_id'
+    );
 }
+
+public function referralReceived()
+{
+    return $this->hasOne(
+        Referral::class,
+        'referred_user_id'
+    );
+}
+
+
+
 }

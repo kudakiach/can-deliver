@@ -109,29 +109,29 @@
                 </div>
 
                <!-- Phone Number -->
-<div>
-    <label for="phone_number"
-           class="block text-sm font-semibold text-stone-700 mb-2">
-        Phone number
-    </label>
+                <div>
+                    <label for="phone_number"
+                        class="block text-sm font-semibold text-stone-700 mb-2">
+                        Phone number
+                    </label>
 
-    <input
-        type="tel"
-        id="phone_number"
-        name="phone_number"
-        value="{{ old('phone_number') }}"
-        placeholder="e.g. 0712345678"
-        required
-        autocomplete="tel"
-        class="w-full rounded-lg border border-stone-300 px-4 py-3
-               focus:outline-none focus:ring-2 focus:ring-emerald-600
-               @error('phone_number') border-red-500 @enderror"
-    >
+                    <input
+                        type="tel"
+                        id="phone_number"
+                        name="phone_number"
+                        value="{{ old('phone_number') }}"
+                        placeholder="e.g. 0712345678"
+                        required
+                        autocomplete="tel"
+                        class="w-full rounded-lg border border-stone-300 px-4 py-3
+                            focus:outline-none focus:ring-2 focus:ring-emerald-600
+                            @error('phone_number') border-red-500 @enderror"
+                    >
 
-    @error('phone_number')
-        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-    @enderror
-</div>
+                    @error('phone_number')
+                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
 
                 <!-- Password -->
                 <div>
@@ -184,6 +184,12 @@
                         I agree to the marketplace terms and conditions.
                     </label>
                 </div>
+
+                <input
+                    type="hidden"
+                    name="referral_code"
+                    value="{{ old('referral_code', request('ref')) }}"
+                >
 
                 <!-- Submit -->
                 <button

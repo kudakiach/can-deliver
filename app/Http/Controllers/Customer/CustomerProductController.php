@@ -91,6 +91,8 @@ class CustomerProductController extends Controller
         ));
     }
 
+    
+
     public function show(Product $product)
     {
         abort_unless(

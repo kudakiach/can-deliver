@@ -8,15 +8,7 @@
 
 
 <div class="min-h-screen bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
-<a href="{{ route('admin.users.create') }}"
-   class="inline-flex items-center gap-2 bg-primary
-          text-white px-5 py-3 rounded-lg text-sm
-          font-semibold hover:bg-emerald-800">
 
-    <span class="text-lg">+</span>
-    Create User
-
-</a>
     {{-- Page Header --}}
     <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -29,7 +21,7 @@
         </div>
 
         <div>
-            <a href="#"
+            <a href="{{ route('admin.users.create') }}"
                class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2.5
                       text-sm font-semibold text-white shadow-sm transition
                       hover:bg-indigo-700">

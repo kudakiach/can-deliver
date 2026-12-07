@@ -11,7 +11,7 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         $admin = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => 'kiachkuda12@gmail.com'],
             [
                 'name' => 'Admin User',
                 'password' => Hash::make('ChangeThisPassword123!'),
@@ -19,35 +19,5 @@ class AdminUserSeeder extends Seeder
         );
 
         $admin->assignRole('admin');
-
-        $buyer = User::firstOrCreate(
-            ['email' => 'buyer@example.com'],
-            [
-                'name' => 'Admin User',
-                'password' => Hash::make('ChangeThisPassword123!'),
-            ]
-        );
-
-        $buyer->assignRole('customer');
-        $seller = User::firstOrCreate(
-            ['email' => 'seller@example.com'],
-            [
-                'name' => 'Admin User',
-                'password' => Hash::make('ChangeThisPassword123!'),
-            ]
-        );
-
-        $seller->assignRole('seller');
-
-       
-        $seller1 = User::firstOrCreate(
-            ['email' => 'seller1@example.com'],
-            [
-                'name' => 'Gadget Seller',
-                'password' => Hash::make('ChangeThisPassword123!'),
-            ]
-        );
-
-        $seller1->assignRole('seller');
     }
 }

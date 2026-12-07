@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use App\Models\SellerProfile;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class BecomeSellerController extends Controller
 {
@@ -78,28 +80,34 @@ class BecomeSellerController extends Controller
                 'max:20',
             ],
 
-            'county' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'town' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'area' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
+           
 
             'preferred_contact_methods' => [
                 'required',
                 'array',
                 'min:1',
+            ],
+            'county_id' => [
+                'required',
+                'exists:counties,id',
+            ],
+
+            'sub_county_id' => [
+                'required',
+                Rule::exists('sub_counties', 'id')
+                    ->where('county_id', $request->county_id),
+            ],
+
+            'ward_id' => [
+                'required',
+                Rule::exists('wards', 'id')
+                    ->where('sub_county_id', $request->sub_county_id),
+            ],
+
+            'area_id' => [
+                'nullable',
+                Rule::exists('areas', 'id')
+                    ->where('ward_id', $request->ward_id),
             ],
 
             'preferred_contact_methods.*' => [
@@ -134,9 +142,13 @@ class BecomeSellerController extends Controller
                     'bio' => $validated['bio'] ?? null,
                     'public_phone' => $validated['public_phone'],
                     'whatsapp_number' => $validated['whatsapp_number'] ?? null,
-                    'county' => $validated['county'],
-                    'town' => $validated['town'],
-                    'area' => $validated['area'] ?? null,
+                    
+
+                     'county_id' => $validated['county_id'],
+                    'sub_county_id' => $validated['sub_county_id'],
+                    'ward_id' => $validated['ward_id'],
+                    'area_id' => $validated['area_id'] ?? null,
+
                     'preferred_contact_methods' => $validated['preferred_contact_methods'],
                 ]);
 
@@ -150,7 +162,11 @@ class BecomeSellerController extends Controller
             if ($photoPath) {
                 Storage::disk('public')->delete($photoPath);
             }
-
+             Log::error('Seller Registration failed', [
+                'user_id' => auth()->id(),
+               
+                'error' => $e->getMessage(),
+            ]);
             report($e);
 
             return back()

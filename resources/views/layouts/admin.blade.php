@@ -8,13 +8,15 @@
     <title>@yield('title', 'Admin Dashboard') | CanDeliver</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: 'CanDeliver',
+                        primary: '#288912e1',
                         accent: '#F59E0B',
                         soft: '#D1FAE5',
                         background: '#FAFAF7',
@@ -66,11 +68,11 @@
 
         .nav-link:hover {
             background: #D1FAE5;
-            color: CanDeliver;
+            color: 'bg-emerald-300';
         }
 
         .nav-link.active {
-            background: CanDeliver;
+           background: #0adda1be;
             color: white;
         }
 
@@ -125,6 +127,13 @@
                 </div>
             </a>
 
+            @php
+    $unreadNotifications = auth()->user()
+        ->unreadNotifications;
+@endphp
+
+
+
             <button id="closeMobileSidebar"
                     class="lg:hidden text-stone-500 text-xl">
                 &times;
@@ -141,11 +150,13 @@
 
                 <div class="space-y-1">
                     <a href="{{ route('admin.dashboard') }}"
-                       class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+                       class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg
+          hover:bg-emerald-300 hover:text-emerald-700 {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
                        title="Dashboard">
-                        <span>▦</span>
+                       <i class="fa-solid fa-arrow-up-right-dots"></i>
                         <span class="nav-label text-black">Dashboard</span>
                     </a>
+                     
                 </div>
             </div>
 
@@ -161,32 +172,44 @@
                     
 
                     <a href="{{ route('admin.products.index') }}"
-                       class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"
+                     class="nav-link  flex items-center gap-3 px-4 py-3 rounded-lg
+          hover:bg-emerald-300 hover:text-emerald-700 {{ request()->routeIs('admin.products') ? 'active' : '' }}"
                        title="Products">
-                        <span>▣</span>
-                        <span class="nav-label">products</span>
+                       <i class="fa-solid fa-list"></i>
+                        <span class="nav-label">Products</span>
                     </a>
 
                     <a href="{{ url('/admin/categories') }}"
-                       class="nav-link {{ request()->is('admin/categories*') ? 'active' : '' }}"
+                       class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg
+          hover:bg-emerald-300 hover:text-emerald-700 {{ request()->routeIs('admin.categories') ? 'active' : '' }}"
                        title="Categories">
-                        <span>▤</span>
+                       <i class="fa-solid fa-layer-group"></i>
                         <span class="nav-label">Categories</span>
                     </a>
 
-                    <a href="{{ route('admin.products.index') }}"
-                       class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"
-                       title="Products">
-                        <span>▣</span>
-                        <span class="nav-label">Locations</span>
+                    <a href="{{ route('admin.locations.index') }}"
+                    class="flex items-center gap-3 px-4 py-3 rounded-lg
+                            hover:bg-emerald-700
+                            {{ request()->routeIs('admin.locations.*')
+                                ? 'bg-emerald-700 text-white'
+                                : 'text-gray-300' }}">
+
+                        <i class="fas fa-map-marked-alt"></i>
+                        <span>Locations</span>
                     </a>
 
                     <a href="{{ url('/admin/advertisements') }}"
-                       class="nav-link {{ request()->is('admin/advertisements*') ? 'active' : '' }}"
-                       title="Advertisements">
-                        <span>◇</span>
+                      class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg
+                        hover:bg-emerald-300 hover:text-emerald-700">
+                       <i class="fa-solid fa-rectangle-ad"></i>
                         <span class="nav-label">Advertisements</span>
                     </a>
+                    <a href="{{ route('admin.promotion-packages.index') }}"
+                    class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-50">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <span>Promotion Packages</span>
+                    </a>
+
                 </div>
             </div>
 
@@ -198,16 +221,16 @@
                 <div class="space-y-1">
 
                     <a href="{{ route('admin.users.index') }}"
-                       class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
-                       title="Users">
-                        <span>♙</span>
+                       class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg
+          hover:bg-emerald-300 hover:text-emerald-700">
+                       <i class="fa-solid fa-users"></i>
                         <span class="nav-label">Users</span>
                     </a>
 
                     <a href="{{ route('admin.products.index') }}"
-                       class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"
-                       title="Products">
-                        <span>▣</span>
+                       class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg
+          hover:bg-emerald-300 hover:text-emerald-700">
+                        <i class="fa-solid fa-tag"></i>
                         <span class="nav-label">Sellers</span>
                     </a>
 
@@ -215,18 +238,20 @@
 
                   
 
-                    <a href="{{ url('/admin/advertisements') }}"
-                       class="nav-link {{ request()->is('admin/advertisements*') ? 'active' : '' }}"
-                       title="Advertisements">
-                        <span>◇</span>
+                    <a href="{{ route('admin.notifications.index') }}"
+                       class="nav-link {{ request()->routeIs('admin.notifications') ? 'active' : '' }}"
+                       title="Notifications">
+                       <i class="fa-solid fa-bell"></i>
                         <span class="nav-label">Notifications</span>
+                        
+                        @if($unreadNotifications->count() > 0)
+                            <span class="bg-red-500 text-white text-xs rounded-full px-2 py-1">
+                                {{ $unreadNotifications->count() }}
+                            </span>
+                        @endif
                     </a>
-                      <a href="{{ url('/admin/categories') }}"
-                       class="nav-link {{ request()->is('admin/categories*') ? 'active' : '' }}"
-                       title="Categories">
-                        <span>▤</span>
-                        <span class="nav-label">Inquiries</span>
-                    </a>
+                   
+                     
                 </div>
             </div>
 
@@ -236,24 +261,49 @@
                 </p>
 
                 <div class="space-y-1">
-                    <a href="{{ url('/admin/reports') }}"
-                       class="nav-link {{ request()->is('admin/reports*') ? 'active' : '' }}"
+                    <a href="{{ route('admin.reports.index') }}"
+   class="nav-link {{ request()->routeIs('admin.reports') ? 'active' : '' }}"
                        title="Reports">
-                        <span>▥</span>
-                        <span class="nav-label">Reports</span>
-                    </a>
+
+    <i class="fas fa-flag"></i>
+
+    <span>Reports</span>
+
+    @php
+        $pendingReports = \App\Models\Report::where('status', 'pending')->count();
+    @endphp
+
+    @if($pendingReports > 0)
+        <span class="ml-auto bg-amber-500 text-white
+                     text-xs px-2 py-1 rounded-full">
+            {{ $pendingReports }}
+        </span>
+    @endif
+
+</a>
 
                     <a href="{{ url('/admin/reviews') }}"
-                       class="nav-link {{ request()->is('admin/reviews*') ? 'active' : '' }}"
+                       class="nav-link flex items-center gap-3 px-4 py-3 rounded-lg
+          hover:bg-emerald-50 hover:text-emerald-700 {{ request()->is('admin/reviews*') ? 'active' : '' }}"
                        title="Reviews">
-                        <span>☆</span>
+                        <i class="fa-solid fa-code-compare"></i>
                         <span class="nav-label">Reviews</span>
                     </a>
+                    <a href="{{ route('admin.referrals.index') }}"
+   class="nav-link flex items-center gap-3 px-4 py-3 rounded-xl
+          hover:bg-emerald-50 hover:text-[#047857]
+          {{ request()->routeIs('admin.referrals.*')
+              ? ''
+              : 'text-stone-600' }}">
+
+    <i class="fa-solid fa-users"></i>
+    <span>Referral Management</span>
+</a>
 
                     <a href="{{ url('/admin/settings') }}"
-                       class="nav-link {{ request()->is('admin/settings*') ? 'active' : '' }}"
+                       class="nav-link  {{ request()->is('admin/settings*') ? 'active' : '' }}"
                        title="Settings">
-                        <span>⚙</span>
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
                         <span class="nav-label">Settings</span>
                     </a>
                 </div>
@@ -318,6 +368,21 @@
 
                 <div class="relative">
                     <span class="text-xl">♧</span>
+                </div>
+
+                <div class="">
+                    <a href="{{ route('admin.notifications.index') }}"
+   class="relative inline-flex items-center gap-2">
+
+    <span>Notifications</span>
+
+    @if($unreadNotifications->count() > 0)
+        <span class="bg-red-500 text-white text-xs rounded-full px-2 py-1">
+            {{ $unreadNotifications->count() }}
+        </span>
+    @endif
+
+</a>
                 </div>
 
                 <div class="hidden sm:block text-right">

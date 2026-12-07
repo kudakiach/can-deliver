@@ -4,6 +4,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use App\Http\Middleware\EnsureSellerIsVerified;
+use App\Http\Middleware\MeasureResponseTime;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,6 +19,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'seller.verified' => EnsureSellerIsVerified::class,
+        ]);
+        
+        $middleware->appendToGroup('web', [
+            MeasureResponseTime::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

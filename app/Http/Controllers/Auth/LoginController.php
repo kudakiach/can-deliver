@@ -39,6 +39,22 @@ class LoginController extends Controller
         // Regenerate session ID after successful login.
         $request->session()->regenerate();
 
+        if (!Auth::user()->hasVerifiedEmail()) {
+
+            Auth::logout();
+                return back()->withErrors([
+                'email' => 'Email Verification pending, Verify Email First.'
+            ]);
+        }
+
+        // if(Auth::user()->email_verified_at === null ) {
+        //     Auth::logout();
+             
+        //     return back()->withErrors([
+        //         'email' => 'You are required to verify the email.'
+        //     ]);
+        // }
+
         if (Auth::user()->hasRole('admin')) {
                 Auth::logout();
 
@@ -46,6 +62,21 @@ class LoginController extends Controller
                     'email' => 'You are not authorized to access this panel.',
                 ]);
         }
+
+         if (
+        Auth::user()->hasRole('seller') &&
+         Auth::user()->status === 'rejected'
+    ) {
+
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return back()->withErrors([
+            'email' => 'Your seller account has been rejected. Please contact support.',
+        ]);
+    }
 
             if(Auth::user()->hasRole("seller")){
                 return redirect()->route('seller.dashboard');
