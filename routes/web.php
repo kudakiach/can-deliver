@@ -65,7 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // Home Route
 Route::get('/', [IndexController::class, 'index'])->name('home');
 // products route - display all products
-Route::get('products', [IndexController::class, 'index']) ->name('products.index'); 
+Route::get('products', [CustomerProductController::class, 'index']) ->name('products.index'); 
 Route::get('products/{product:slug}', [CustomerProductController::class, 'show'])
         ->name('products.show');
 Route::get('/products/{product:slug}/contact',
@@ -84,23 +84,6 @@ Route::get('/forgot-password', function () {
 Route::get('/email/verify', function () {
     return view('auth.verify-email');
 })->middleware('auth')->name('verification.notice');
-
-
-
-Route::get('/locations/counties', [LocationPlaceholderController::class, 'counties'])
-    ->name('locations.counties');
-
-Route::get('/locations/counties/{county}/sub-counties',
-    [LocationPlaceholderController::class, 'subCounties'])
-    ->name('locations.subcounties');
-
-Route::get('/locations/sub-counties/{subCounty}/wards',
-    [LocationPlaceholderController::class, 'wards'])
-    ->name('locations.wards');
-
-Route::get('/locations/wards/{ward}/areas',
-    [LocationPlaceholderController::class, 'areas'])
-    ->name('locations.areas');
 
 //route that will handle requests generated when 
 // the user clicks the email verification link that was emailed to them
@@ -232,6 +215,21 @@ Route::post('/admin/login', [AdminLoginController::class, 'login'])->
 Route::post('admin/logout', [AdminLoginController::class, 'logout'])->
     name('admin.logout');
 
+Route::get('/locations/counties', [LocationPlaceholderController::class, 'counties'])
+    ->name('locations.counties');
+
+Route::get('/locations/counties/{county}/sub-counties',
+    [LocationPlaceholderController::class, 'subCounties'])
+    ->name('locations.subcounties');
+
+Route::get('/locations/sub-counties/{subCounty}/wards',
+    [LocationPlaceholderController::class, 'wards'])
+    ->name('locations.wards');
+
+Route::get('/locations/wards/{ward}/areas',
+    [LocationPlaceholderController::class, 'areas'])
+    ->name('locations.areas');
+
 Route::middleware(['auth', 'role:customer', 'verified'])
     ->prefix('customer')
     ->name('customer.')
@@ -260,15 +258,12 @@ Route::middleware(['auth', 'role:customer', 'verified'])
         ->middleware(['auth','verified'])
         ->name('reports.index');
 
-         Route::get('/seller/create', [BecomeSellerController::class, 'create'])
+        Route::get('/seller/create', [BecomeSellerController::class, 'create'])
             ->name('create');
 
         Route::post('/', [BecomeSellerController::class, 'store'])
             ->name('onboarding.store');
-
-        
-
-        });
+    });
 
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
@@ -497,3 +492,48 @@ Route::middleware(['auth', 'verified'])->group(function(){
         Route::post('/promotions/redeem', [PromotionController::class, 'redeem'])
             ->name('promotions.redeem');
 });
+
+
+use App\Http\Controllers\SupportController;
+use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
+
+// Public Help Centre
+Route::get('/help', [SupportController::class, 'index'])
+    ->name('support.index');
+
+Route::get('/help/contact', [SupportController::class, 'create'])
+    ->name('support.create');
+
+Route::post('/help/contact', [SupportController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('support.store');
+
+// Registered users can view and reply to their own tickets
+Route::middleware('auth')->prefix('support')->name('support.')->group(function () {
+    Route::get('/tickets', [SupportController::class, 'tickets'])
+        ->name('tickets');
+
+    Route::get('/tickets/{ticket}', [SupportController::class, 'show'])
+        ->name('tickets.show');
+
+    Route::post('/tickets/{ticket}/reply', [SupportController::class, 'reply'])
+        ->name('tickets.reply');
+});
+
+// Admin support management
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin/support')
+    ->name('admin.support.')
+    ->group(function () {
+        Route::get('/', [AdminSupportTicketController::class, 'index'])
+            ->name('index');
+
+        Route::get('/{ticket}', [AdminSupportTicketController::class, 'show'])
+            ->name('show');
+
+        Route::post('/{ticket}/reply', [AdminSupportTicketController::class, 'reply'])
+            ->name('reply');
+
+        Route::patch('/{ticket}/status', [AdminSupportTicketController::class, 'updateStatus'])
+            ->name('status');
+    });

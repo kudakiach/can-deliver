@@ -1,32 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.seller')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Become a Seller | Marketplace</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#047857',
-                        accent: '#F59E0B',
-                        soft: '#D1FAE5',
-                        ink: '#1C1917',
-                        page: '#FAFAF7',
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-
-<body class="bg-page text-ink min-h-screen">
-
+@section('title', 'Start Selling')
+@section('content')
     <div class="max-w-4xl mx-auto px-4 py-10">
 
         <div class="mb-8">
@@ -376,7 +351,8 @@
         </form>
 
     </div>
-
+@endsection
+@push('scripts')
     <script>
         // Show or hide business name based on seller type.
         const sellerTypeInputs = document.querySelectorAll('.seller-type-radio');
@@ -530,6 +506,5 @@
         });
     </script>
 
-</body>
 
-</html>
+@endpush

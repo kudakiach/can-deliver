@@ -1,62 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-{{-- HERO --}}
-<section class="bg-primary text-white">
-    <div class="max-w-7xl mx-auto px-4 py-12 md:py-16">
-
-        <div class="max-w-2xl">
-            <p class="text-emerald-100 text-sm font-semibold uppercase tracking-wider">
-                Your local Marketplace
-            </p>
-
-            <h1 class="text-3xl md:text-5xl font-bold mt-3 leading-tight">
-                Find what you need.
-                <span class="text-amber-300">Buy from local sellers.</span>
-            </h1>
-
-            <p class="mt-4 text-emerald-50">
-                Discover products from sellers across Kenya.
-                Browse listings and contact sellers directly.
-            </p>
-
-            <a href="#products"
-               class="inline-flex items-center mt-6 bg-accent text-stone-900 px-6 py-3 rounded-lg font-semibold hover:bg-amber-400">
-                Explore products
-                <i class="fa fa-arrow-down ml-2"></i>
-            </a>
-        </div>
-
-    </div>
-</section>
-
-
-{{-- CATEGORY QUICK LINKS --}}
-<section class="bg-white border-b">
-    <div class="max-w-7xl mx-auto px-4 py-5">
-
-        <div class="flex items-center gap-3 overflow-x-auto pb-1">
-
-            <a href="{{ route('products.index') }}"
-               class="shrink-0 px-4 py-2 rounded-full text-sm font-medium
-               {{ !request('category') ? 'bg-primary text-white' : 'bg-stone-100 hover:bg-soft' }}">
-                All products
-            </a>
-
-            @foreach($categories as $category)
-
-                <a href="{{ route('products.index', array_merge(request()->except('page'), ['category' => $category->id])) }}"
-                   class="shrink-0 px-4 py-2 rounded-full text-sm font-medium
-                   {{ request('category') == $category->id ? 'bg-primary text-white' : 'bg-stone-100 hover:bg-soft' }}">
-                    {{ $category->name }}
-                </a>
-            @endforeach
-
-        </div>
-
-    </div>
-</section>
-
 
 {{-- MAIN CONTENT --}}
 <main id="products" class="max-w-7xl mx-auto px-4 py-8">
